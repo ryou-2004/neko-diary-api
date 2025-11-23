@@ -6,7 +6,6 @@ class Visit < ApplicationRecord
   validates :arrived_at, presence: true
   validate :arrived_at_cannot_be_in_the_future
   validate :left_at_after_arrived_at
-  validates :food_amount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
 
   # 滞在時間を自動計算
   before_save :calculate_duration
@@ -14,7 +13,7 @@ class Visit < ApplicationRecord
   private
 
   def arrived_at_cannot_be_in_the_future
-    if arrived_at.present? && arrived_at > Time.current
+    if arrived_at.present? && arrived_at > 24.hours.from_now
       errors.add(:arrived_at, "cannot be in the future")
     end
   end

@@ -26,10 +26,13 @@ module Api
       # POST /api/v1/visits
       def create
         @visit = Visit.new(visit_params)
+        # 認証実装前は最初のHomeを使用
+        @visit.home_id ||= Home.first&.id
 
         if @visit.save
           render json: visit_json(@visit), status: :created
         else
+          Rails.logger.error "Visit save failed: #{@visit.errors.full_messages.join(', ')}"
           render json: { errors: @visit.errors.full_messages }, status: :unprocessable_entity
         end
       end
