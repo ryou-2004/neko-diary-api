@@ -9,6 +9,12 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :homes
+      resources :users, only: %i[show update] do
+        collection do
+          get :current
+          put :current, action: :update_current
+        end
+      end
       resources :cats do
         member do
           post :upload_profile_image

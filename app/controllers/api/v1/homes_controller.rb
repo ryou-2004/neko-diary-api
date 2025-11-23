@@ -17,11 +17,13 @@ module Api
       # POST /api/v1/homes
       def create
         @home = Home.new(home_params)
+        # Phase 1では認証がないため、最初のユーザーに関連付け
+        @home.user = User.first
 
         if @home.save
           render json: @home, status: :created
         else
-          render json: { errors: @home.errors.full_messages }, status: :unprocessable_entity
+          raise ActiveRecord::RecordInvalid.new(@home)
         end
       end
 
@@ -30,7 +32,7 @@ module Api
         if @home.update(home_params)
           render json: @home
         else
-          render json: { errors: @home.errors.full_messages }, status: :unprocessable_entity
+          raise ActiveRecord::RecordInvalid.new(@home)
         end
       end
 

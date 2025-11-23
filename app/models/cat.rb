@@ -3,7 +3,7 @@ class Cat < ApplicationRecord
   has_many :visits, dependent: :destroy
   has_one_attached :profile_image
 
-  validates :name, presence: true
+  validates :name, presence: true, length: { maximum: 50 }
   validates :status, inclusion: { in: %w[active inactive] }, allow_nil: true
 
   # デフォルト値設定
