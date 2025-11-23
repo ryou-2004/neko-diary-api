@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_22_203604) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_23_232410) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,13 +54,24 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_22_203604) do
     t.index ["home_id"], name: "index_cats_on_home_id"
   end
 
-  create_table "homes", force: :cascade do |t|
+  create_table "home_memberships", force: :cascade do |t|
     t.bigint "user_id", null: false
+    t.bigint "home_id", null: false
+    t.boolean "ownable", default: false, null: false
+    t.datetime "last_accessed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["home_id", "ownable"], name: "index_home_memberships_on_home_id_and_ownable"
+    t.index ["home_id"], name: "index_home_memberships_on_home_id"
+    t.index ["user_id", "home_id"], name: "index_home_memberships_on_user_id_and_home_id", unique: true
+    t.index ["user_id"], name: "index_home_memberships_on_user_id"
+  end
+
+  create_table "homes", force: :cascade do |t|
     t.string "name"
     t.string "address"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_homes_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -69,6 +80,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_22_203604) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "reset_password_token"
+    t.datetime "reset_password_sent_at"
+    t.string "access_token"
+    t.datetime "access_token_expires_at"
+    t.datetime "email_confirmed_at"
+    t.string "confirmation_token"
+    t.datetime "confirmation_sent_at"
+    t.index ["access_token"], name: "index_users_on_access_token", unique: true
+    t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
   create_table "visits", force: :cascade do |t|
@@ -90,7 +111,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_22_203604) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cats", "homes"
-  add_foreign_key "homes", "users"
+  add_foreign_key "home_memberships", "homes"
+  add_foreign_key "home_memberships", "users"
   add_foreign_key "visits", "cats"
   add_foreign_key "visits", "homes"
 end
