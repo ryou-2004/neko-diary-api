@@ -33,7 +33,8 @@ module NekoDiaryApi
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    config.time_zone = 'Asia/Tokyo'
+    config.active_record.default_timezone = :local # DBにもJSTで保存する場合（任意だがわかりやすい）
     # config.eager_load_paths << Rails.root.join("extras")
 
     # デフォルトロケールを日本語に設定
