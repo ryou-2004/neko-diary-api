@@ -14,13 +14,13 @@ class Visit < ApplicationRecord
 
   def arrived_at_cannot_be_in_the_future
     if arrived_at.present? && arrived_at > 24.hours.from_now
-      errors.add(:arrived_at, "cannot be in the future")
+      errors.add(:arrived_at, "は未来の日時を指定できません")
     end
   end
 
   def left_at_after_arrived_at
     if arrived_at.present? && left_at.present? && left_at < arrived_at
-      errors.add(:left_at, "must be after arrived_at")
+      errors.add(:left_at, "は訪問日時より後の日時を指定してください")
     end
   end
 
