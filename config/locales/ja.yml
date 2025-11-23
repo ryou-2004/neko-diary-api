@@ -1,0 +1,67 @@
+ja:
+  activerecord:
+    errors:
+      messages:
+        record_invalid: 'バリデーションに失敗しました: %{errors}'
+        restrict_dependent_destroy:
+          has_one: "%{record}が存在しているので削除できません"
+          has_many: "%{record}が存在しているので削除できません"
+    models:
+      cat: 猫
+      home: ホーム
+      user: ユーザー
+      visit: 訪問記録
+    attributes:
+      cat:
+        name: 名前
+        description: 説明
+        color: 色
+        first_visit_date: 初回訪問日
+        status: ステータス
+        home: ホーム
+      home:
+        name: 名前
+        address: 住所
+        user: ユーザー
+      user:
+        name: 名前
+        email: メールアドレス
+        password: パスワード
+      visit:
+        cat: 猫
+        home: ホーム
+        arrived_at: 訪問日時
+        left_at: 帰宅日時
+        duration_minutes: 滞在時間
+        food_amount: 食事量
+        food_type: フードの種類
+        visited_area: 訪問エリア
+        notes: メモ
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      accepted: を受諾してください
+      blank: を入力してください
+      confirmation: と%{attribute}の入力が一致しません
+      empty: を入力してください
+      equal_to: は%{count}にしてください
+      even: は偶数にしてください
+      exclusion: は予約されています
+      greater_than: は%{count}より大きい値にしてください
+      greater_than_or_equal_to: は%{count}以上の値にしてください
+      in: は%{count}の範囲に含めてください
+      inclusion: は一覧にありません
+      invalid: は不正な値です
+      less_than: は%{count}より小さい値にしてください
+      less_than_or_equal_to: は%{count}以下の値にしてください
+      model_invalid: 'バリデーションに失敗しました: %{errors}'
+      not_a_number: は数値で入力してください
+      not_an_integer: は整数で入力してください
+      odd: は奇数にしてください
+      other_than: は%{count}以外の値にしてください
+      present: は入力しないでください
+      required: を入力してください
+      taken: はすでに存在します
+      too_long: は%{count}文字以内で入力してください
+      too_short: は%{count}文字以上で入力してください
+      wrong_length: は%{count}文字で入力してください
