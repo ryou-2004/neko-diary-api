@@ -20,7 +20,17 @@ Rails.application.routes.draw do
       get 'auth/member/:token', to: 'auth#member_access'
       post 'auth/member/upgrade', to: 'auth#upgrade_member'
       
-      resources :homes
+      resources :homes do
+        member do
+          post 'invite', to: 'home_memberships#invite'
+          post 'transfer_ownership', to: 'home_memberships#transfer_ownership'
+        end
+        resources :members, controller: 'home_memberships', only: [:index, :destroy] do
+          member do
+            put 'regenerate_token', to: 'home_memberships#regenerate_token'
+          end
+        end
+      end
       resources :users, only: %i[show update] do
         collection do
           get :current
