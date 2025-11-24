@@ -9,7 +9,22 @@ module Api
       
       # 現在のユーザーを取得
       def current_user
-        @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+        return @current_user if defined?(@current_user)
+        
+        header = request.headers['Authorization']
+        return nil unless header
+        
+        token = header.split(' ').last
+        return nil unless token
+        
+        @current_user = User.find_by(access_token: token)
+        
+        # トークンの有効期限チェック
+        if @current_user && !@current_user.access_token_valid?
+          @current_user = nil
+        end
+        
+        @current_user
       end
       
       # 認証が必要なアクションで使用

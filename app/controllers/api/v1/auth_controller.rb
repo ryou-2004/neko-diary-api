@@ -46,11 +46,12 @@ module Api
         
         if user&.authenticate(params[:password])
           if user.email_confirmed?
-            # セッションにユーザーIDを保存
-            session[:user_id] = user.id
+            # アクセストークンを生成
+            user.generate_access_token!
             
             render json: {
               user: user_json(user),
+              access_token: user.access_token,
               message: 'ログインしました'
             }
           else
@@ -63,7 +64,7 @@ module Api
       
       # POST /api/v1/auth/logout
       def logout
-        session[:user_id] = nil
+        current_user&.update!(access_token: nil)
         render json: { message: 'ログアウトしました' }
       end
       
@@ -143,12 +144,11 @@ module Api
         user = User.find_by(access_token: params[:token])
         
         if user && user.access_token_valid?
-          # セッションにユーザーIDを保存
-          session[:user_id] = user.id
           user.home_memberships.first&.touch_last_accessed!
           
           render json: {
             user: user_json(user),
+            access_token: user.access_token,
             message: 'アクセスしました'
           }
         else
