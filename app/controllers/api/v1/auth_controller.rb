@@ -1,8 +1,7 @@
 module Api
   module V1
     class AuthController < BaseController
-      skip_before_action :verify_authenticity_token, only: [:signup, :login, :logout, :confirm_email, :member_access]
-      
+      # POST /api/v1/auth/signup
       # POST /api/v1/auth/signup
       def signup
         user = User.new(
