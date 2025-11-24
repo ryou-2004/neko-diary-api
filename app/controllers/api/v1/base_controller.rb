@@ -1,9 +1,6 @@
 module Api
   module V1
     class BaseController < ApplicationController
-      # API用にCSRF保護をスキップ
-      skip_before_action :verify_authenticity_token
-      
       # 共通のエラーハンドリング
       rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
       rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
