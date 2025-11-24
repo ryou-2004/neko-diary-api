@@ -24,12 +24,16 @@ module Api
             ownable: true
           )
           
+          # 確認URLを生成（開発用）
+          confirmation_url = "#{request.base_url}/api/v1/auth/confirm_email?token=#{user.confirmation_token}"
+          
           # TODO: メール送信（後で実装）
           # UserMailer.confirmation_email(user).deliver_later
           
           render json: {
             user: user_json(user),
-            message: '登録が完了しました。メールを確認して認証を完了してください。'
+            confirmation_url: confirmation_url,
+            message: '登録が完了しました。以下のURLで認証を完了してください。'
           }, status: :created
         else
           render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
