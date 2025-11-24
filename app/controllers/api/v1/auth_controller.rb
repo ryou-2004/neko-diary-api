@@ -1,2 +1,195 @@
-class Api::V1::AuthController < ApplicationController
+module Api
+  module V1
+    class AuthController < BaseController
+      skip_before_action :verify_authenticity_token, only: [:signup, :login, :logout, :confirm_email, :member_access]
+      
+      # POST /api/v1/auth/signup
+      def signup
+        user = User.new(
+          email: params[:email],
+          password: params[:password],
+          name: params[:name]
+        )
+        
+        if user.save
+          # メール認証トークンを生成
+          user.generate_confirmation_token!
+          
+          # 家を作成
+          home = Home.create!(name: params[:home_name] || "#{user.name}の家")
+          
+          # HomeMembershipを作成（所有者）
+          HomeMembership.create!(
+            user: user,
+            home: home,
+            ownable: true
+          )
+          
+          # TODO: メール送信（後で実装）
+          # UserMailer.confirmation_email(user).deliver_later
+          
+          render json: {
+            user: user_json(user),
+            message: '登録が完了しました。メールを確認して認証を完了してください。'
+          }, status: :created
+        else
+          render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
+      
+      # POST /api/v1/auth/login
+      def login
+        user = User.find_by(email: params[:email])
+        
+        if user&.authenticate(params[:password])
+          if user.email_confirmed?
+            # セッションにユーザーIDを保存
+            session[:user_id] = user.id
+            
+            render json: {
+              user: user_json(user),
+              message: 'ログインしました'
+            }
+          else
+            render json: { error: 'メールアドレスが認証されていません' }, status: :unauthorized
+          end
+        else
+          render json: { error: 'メールアドレスまたはパスワードが正しくありません' }, status: :unauthorized
+        end
+      end
+      
+      # POST /api/v1/auth/logout
+      def logout
+        session[:user_id] = nil
+        render json: { message: 'ログアウトしました' }
+      end
+      
+      # GET /api/v1/auth/confirm_email?token=xxx
+      def confirm_email
+        user = User.find_by(confirmation_token: params[:token])
+        
+        if user
+          user.confirm_email!
+          render json: {
+            user: user_json(user),
+            message: 'メールアドレスが認証されました'
+          }
+        else
+          render json: { error: '無効な認証トークンです' }, status: :not_found
+        end
+      end
+      
+      # POST /api/v1/auth/resend_confirmation
+      def resend_confirmation
+        user = User.find_by(email: params[:email])
+        
+        if user && !user.email_confirmed?
+          user.generate_confirmation_token!
+          # TODO: メール送信
+          # UserMailer.confirmation_email(user).deliver_later
+          
+          render json: { message: '認証メールを再送信しました' }
+        else
+          render json: { error: 'ユーザーが見つからないか、既に認証済みです' }, status: :not_found
+        end
+      end
+      
+      # POST /api/v1/auth/forgot_password
+      def forgot_password
+        user = User.find_by(email: params[:email])
+        
+        if user
+          user.generate_reset_password_token!
+          # TODO: メール送信
+          # UserMailer.reset_password_email(user).deliver_later
+          
+          render json: { message: 'パスワードリセットのメールを送信しました' }
+        else
+          # セキュリティのため、ユーザーが存在しない場合も同じメッセージを返す
+          render json: { message: 'パスワードリセットのメールを送信しました' }
+        end
+      end
+      
+      # POST /api/v1/auth/reset_password
+      def reset_password
+        user = User.find_by(reset_password_token: params[:token])
+        
+        if user && user.reset_password_token_valid?
+          if user.update(password: params[:password])
+            user.update(reset_password_token: nil, reset_password_sent_at: nil)
+            render json: { message: 'パスワードをリセットしました' }
+          else
+            render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+          end
+        else
+          render json: { error: '無効または期限切れのトークンです' }, status: :not_found
+        end
+      end
+      
+      # GET /api/v1/auth/me
+      def me
+        if current_user
+          render json: { user: user_json(current_user) }
+        else
+          render json: { error: '認証されていません' }, status: :unauthorized
+        end
+      end
+      
+      # GET /api/v1/auth/member/:token
+      def member_access
+        user = User.find_by(access_token: params[:token])
+        
+        if user && user.access_token_valid?
+          # セッションにユーザーIDを保存
+          session[:user_id] = user.id
+          user.home_memberships.first&.touch_last_accessed!
+          
+          render json: {
+            user: user_json(user),
+            message: 'アクセスしました'
+          }
+        else
+          render json: { error: '無効または期限切れのトークンです' }, status: :not_found
+        end
+      end
+      
+      # POST /api/v1/auth/member/upgrade
+      def upgrade_member
+        if current_user && current_user.member?
+          if current_user.update(
+            email: params[:email],
+            password: params[:password],
+            name: params[:name] || current_user.name
+          )
+            current_user.generate_confirmation_token!
+            # TODO: メール送信
+            # UserMailer.confirmation_email(current_user).deliver_later
+            
+            render json: {
+              user: user_json(current_user),
+              message: 'メールアドレスを登録しました。認証メールを確認してください。'
+            }
+          else
+            render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+          end
+        else
+          render json: { error: '認証されていないか、既にメールアドレスが登録されています' }, status: :unauthorized
+        end
+      end
+      
+      private
+      
+      def user_json(user)
+        {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          email_confirmed: user.email_confirmed?,
+          has_credential: user.has_credential?,
+          is_member: user.member?,
+          home: user.home ? { id: user.home.id, name: user.home.name } : nil
+        }
+      end
+    end
+  end
 end

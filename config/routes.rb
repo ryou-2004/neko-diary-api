@@ -8,6 +8,18 @@ Rails.application.routes.draw do
   # API v1 routes
   namespace :api do
     namespace :v1 do
+      # 認証関連
+      post 'auth/signup', to: 'auth#signup'
+      post 'auth/login', to: 'auth#login'
+      post 'auth/logout', to: 'auth#logout'
+      get 'auth/confirm_email', to: 'auth#confirm_email'
+      post 'auth/resend_confirmation', to: 'auth#resend_confirmation'
+      post 'auth/forgot_password', to: 'auth#forgot_password'
+      post 'auth/reset_password', to: 'auth#reset_password'
+      get 'auth/me', to: 'auth#me'
+      get 'auth/member/:token', to: 'auth#member_access'
+      post 'auth/member/upgrade', to: 'auth#upgrade_member'
+      
       resources :homes
       resources :users, only: %i[show update] do
         collection do
