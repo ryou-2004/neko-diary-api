@@ -4,13 +4,11 @@ module Api
       before_action :require_authentication
       before_action :set_cat, only: [:show, :update, :destroy, :upload_profile_image]
 
+
       # GET /api/v1/cats
       def index
-        @cats = if params[:home_id]
-                  Cat.where(home_id: params[:home_id])
-                else
-                  Cat.all
-                end
+        # 認証済みユーザーのホームの猫のみを返す
+        @cats = current_user.home ? Cat.where(home_id: current_user.home.id) : []
 
         render json: @cats.map { |cat| cat_json(cat) }
       end

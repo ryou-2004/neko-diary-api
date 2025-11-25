@@ -4,13 +4,18 @@ module Api
       before_action :require_authentication
       before_action :set_visit, only: [:show, :update, :destroy, :upload_media, :delete_media]
 
+
       # GET /api/v1/visits
       def index
-        @visits = Visit.includes(:cat, :home).all
+        # 認証済みユーザーのホームの訪問のみを取得
+        @visits = if current_user.home
+                    Visit.includes(:cat, :home).where(home_id: current_user.home.id)
+                  else
+                    Visit.none
+                  end
 
-        # フィルター処理
+        # フィルター処理（ユーザー自身のホーム内でのみフィルタリング）
         @visits = @visits.where(cat_id: params[:cat_id]) if params[:cat_id]
-        @visits = @visits.where(home_id: params[:home_id]) if params[:home_id]
         @visits = @visits.where('arrived_at >= ?', params[:date_from]) if params[:date_from]
         @visits = @visits.where('arrived_at <= ?', params[:date_to]) if params[:date_to]
 
