@@ -5,7 +5,8 @@ module Api
 
       # GET /api/v1/homes
       def index
-        @homes = Home.all
+        # 認証されている場合はユーザーのホームのみ、未認証の場合は全て
+        @homes = current_user ? current_user.homes : Home.all
         render json: @homes
       end
 
