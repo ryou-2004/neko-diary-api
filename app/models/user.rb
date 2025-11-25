@@ -8,6 +8,9 @@ class User < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, if: -> { email.present? }
   validates :password, presence: true, if: -> { email.present? && new_record? }
   
+  # ユーザーは必ずホームを持つ
+  validate :must_have_home, on: :update
+  
   # メール認証済みかどうか
   def email_confirmed?
     email_confirmed_at.present?
@@ -72,5 +75,11 @@ class User < ApplicationRecord
   # パスワードリセットトークンが有効かどうか
   def reset_password_token_valid?
     reset_password_token.present? && reset_password_sent_at.present? && reset_password_sent_at > 2.hours.ago
+  end
+  
+  private
+  
+  def must_have_home
+    errors.add(:base, 'ユーザーは必ずホームを持つ必要があります') if homes.empty?
   end
 end

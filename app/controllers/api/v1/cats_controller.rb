@@ -7,9 +7,7 @@ module Api
 
       # GET /api/v1/cats
       def index
-        # 認証済みユーザーのホームの猫のみを返す
-        @cats = current_user.home ? Cat.where(home_id: current_user.home.id) : []
-
+        @cats = current_user.home.cats
         render json: @cats.map { |cat| cat_json(cat) }
       end
 
@@ -57,7 +55,7 @@ module Api
       private
 
       def set_cat
-        @cat = Cat.find(params[:id])
+        @cat = current_user.home.cats.find(params[:id])
       end
 
       def cat_params

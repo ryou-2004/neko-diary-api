@@ -46,7 +46,7 @@ module Api
       private
 
       def set_home
-        @home = Home.find(params[:id])
+        @home = current_user.homes.find(params[:id])
       end
 
       def home_params

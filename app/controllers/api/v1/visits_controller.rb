@@ -8,11 +8,7 @@ module Api
       # GET /api/v1/visits
       def index
         # 認証済みユーザーのホームの訪問のみを取得
-        @visits = if current_user.home
-                    Visit.includes(:cat, :home).where(home_id: current_user.home.id)
-                  else
-                    Visit.none
-                  end
+        @visits = current_user.home.visits.includes(:cat, :home)
 
         # フィルター処理（ユーザー自身のホーム内でのみフィルタリング）
         @visits = @visits.where(cat_id: params[:cat_id]) if params[:cat_id]
@@ -79,7 +75,7 @@ module Api
       private
 
       def set_visit
-        @visit = Visit.find(params[:id])
+        @visit = current_user.home.visits.find(params[:id])
       end
 
       def visit_params
