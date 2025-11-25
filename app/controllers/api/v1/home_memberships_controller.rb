@@ -101,7 +101,9 @@ module Api
       private
       
       def set_home
-        @home = Home.find(params[:home_id])
+        # member routes use :id, nested routes use :home_id
+        home_id = params[:id] || params[:home_id]
+        @home = Home.find(home_id)
       end
       
       def require_owner
