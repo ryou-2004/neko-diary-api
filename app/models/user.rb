@@ -80,6 +80,9 @@ class User < ApplicationRecord
   private
   
   def must_have_home
+    # 招待中のユーザー（access_tokenが設定されているがまだホームがない）は除外
+    return if access_token.present? && homes.empty?
+    
     errors.add(:base, 'ユーザーは必ずホームを持つ必要があります') if homes.empty?
   end
 end

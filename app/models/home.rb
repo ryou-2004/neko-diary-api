@@ -19,6 +19,11 @@ class Home < ApplicationRecord
   
   # メンバーを招待（アクセストークンを持つUserを作成）
   def invite_member!(name: nil)
+    # 空文字列もnilとして扱う
+    name = nil if name.blank?
+    # nameがnilの場合はデフォルト名を生成
+    name ||= "ゲスト#{SecureRandom.hex(4)}"
+    
     user = User.create!(name: name)
     user.generate_access_token!
     

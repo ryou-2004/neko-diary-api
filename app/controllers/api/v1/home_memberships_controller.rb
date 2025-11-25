@@ -30,8 +30,9 @@ module Api
       def invite
         user = @home.invite_member!(name: params[:name])
         
-        # 招待URLを生成
-        invite_url = "#{request.base_url}/auth/member/#{user.access_token}"
+        # 招待URLを生成（フロントエンドのURLを使用）
+        frontend_url = ENV['FRONTEND_URL'] || 'http://localhost:3001'
+        invite_url = "#{frontend_url}/auth/member/#{user.access_token}"
         
         render json: {
           user: {
@@ -87,8 +88,9 @@ module Api
         else
           membership.user.regenerate_access_token!
           
-          # 新しい招待URLを生成
-          invite_url = "#{request.base_url}/auth/member/#{membership.user.access_token}"
+          # 新しい招待URLを生成（フロントエンドのURLを使用）
+          frontend_url = ENV['FRONTEND_URL'] || 'http://localhost:3001'
+          invite_url = "#{frontend_url}/auth/member/#{membership.user.access_token}"
           
           render json: {
             access_token: membership.user.access_token,
