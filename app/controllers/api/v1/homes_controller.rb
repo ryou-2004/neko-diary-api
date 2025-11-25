@@ -1,12 +1,12 @@
 module Api
   module V1
     class HomesController < BaseController
+      before_action :require_authentication
       before_action :set_home, only: [:show, :update, :destroy]
 
       # GET /api/v1/homes
       def index
-        # 認証されている場合はユーザーのホームのみ、未認証の場合は全て
-        @homes = current_user ? current_user.homes : Home.all
+        @homes = current_user.homes
         render json: @homes
       end
 
@@ -18,8 +18,8 @@ module Api
       # POST /api/v1/homes
       def create
         @home = Home.new(home_params)
-        # Phase 1では認証がないため、最初のユーザーに関連付け
-        @home.user = User.first
+        # 認証済みユーザーに関連付け
+        @home.user = current_user
 
         if @home.save
           render json: @home, status: :created

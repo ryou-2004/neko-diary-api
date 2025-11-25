@@ -1,6 +1,7 @@
 module Api
   module V1
     class CatsController < BaseController
+      before_action :require_authentication
       before_action :set_cat, only: [:show, :update, :destroy, :upload_profile_image]
 
       # GET /api/v1/cats

@@ -1,6 +1,7 @@
 module Api
   module V1
     class UsersController < BaseController
+      before_action :require_authentication
       before_action :set_user, only: %i[show update]
 
       def show
@@ -8,9 +9,7 @@ module Api
       end
 
       def current
-        # Phase 1/2では認証がないため、最初のユーザーを使用
-        user = User.first
-        render json: user
+        render json: current_user
       end
 
       def update
@@ -22,19 +21,17 @@ module Api
       end
 
       def update_current
-        user = User.first
-        if user.update(user_params)
-          render json: user
+        if current_user.update(user_params)
+          render json: current_user
         else
-          raise ActiveRecord::RecordInvalid.new(user)
+          raise ActiveRecord::RecordInvalid.new(current_user)
         end
       end
 
       private
 
       def set_user
-        # Phase 1/2では認証がないため、最初のユーザーを使用
-        @user = User.first
+        @user = User.find(params[:id])
       end
 
       def user_params

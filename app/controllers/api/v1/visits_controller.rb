@@ -1,6 +1,7 @@
 module Api
   module V1
     class VisitsController < BaseController
+      before_action :require_authentication
       before_action :set_visit, only: [:show, :update, :destroy, :upload_media, :delete_media]
 
       # GET /api/v1/visits
@@ -26,8 +27,7 @@ module Api
       # POST /api/v1/visits
       def create
         @visit = Visit.new(visit_params)
-        # 認証実装前は最初のHomeを使用
-        @visit.home_id ||= Home.first&.id
+        @visit.home_id ||= current_user.home&.id
 
         if @visit.save
           render json: visit_json(@visit), status: :created
