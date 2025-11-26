@@ -159,17 +159,28 @@ module Api
       # POST /api/v1/auth/member/upgrade
       def upgrade_member
         if current_user && current_user.member?
+          # パスワード確認のバリデーション
+          if params[:password] != params[:password_confirmation]
+            render json: { error: 'パスワードが一致しません' }, status: :unprocessable_entity
+            return
+          end
+          
           if current_user.update(
             email: params[:email],
             password: params[:password],
             name: params[:name] || current_user.name
           )
             current_user.generate_confirmation_token!
+            
+            # 確認URLを生成（開発用）
+            confirmation_url = "#{ENV['FRONTEND_URL'] || 'http://localhost:3001'}/auth/confirm?token=#{current_user.confirmation_token}"
+            
             # TODO: メール送信
             # UserMailer.confirmation_email(current_user).deliver_later
             
             render json: {
               user: user_json(current_user),
+              confirmation_url: confirmation_url,
               message: 'メールアドレスを登録しました。認証メールを確認してください。'
             }
           else
