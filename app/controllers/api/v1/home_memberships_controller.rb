@@ -86,7 +86,7 @@ module Api
         
         if membership.ownable?
           render json: { error: '所有者のトークンは再生成できません' }, status: :unprocessable_entity
-        elsif membership.user.has_credential?
+        elsif membership.user.email_confirmed?
           # メール認証済みユーザーのトークンは再生成できない
           render json: { error: 'メール認証済みユーザーのトークンは再生成できません' }, status: :unprocessable_entity
         else
