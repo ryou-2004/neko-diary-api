@@ -49,12 +49,22 @@ module Api
       # DELETE /api/v1/homes/:home_id/members/:id
       def destroy
         membership = @home.home_memberships.find(params[:id])
+        user = membership.user
         
         if membership.ownable?
           render json: { error: '所有者は削除できません' }, status: :unprocessable_entity
         else
-          membership.destroy
-          render json: { message: 'メンバーを削除しました' }
+          # 認証済みユーザーの場合はメンバーシップのみ削除
+          # 未認証ユーザーの場合はメンバーシップを削除してからユーザーを論理削除
+          if user.email_confirmed?
+            membership.destroy
+            render json: { message: 'メンバーを削除しました' }
+          else
+            # メンバーシップを先に削除してから、ユーザーを論理削除
+            membership.destroy
+            user.soft_delete!
+            render json: { message: 'メンバーを削除しました' }
+          end
         end
       end
       
