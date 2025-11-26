@@ -103,9 +103,9 @@ module Api
       private
       
       def set_home
-        # member routes use :id, nested routes use :home_id
-        home_id = params[:id] || params[:home_id]
-        @home = Home.find(home_id)
+        # Use the current user's home instead of params
+        @home = current_user.home
+        raise ActiveRecord::RecordNotFound unless @home
       end
       
       def require_owner
