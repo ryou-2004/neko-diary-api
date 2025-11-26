@@ -17,7 +17,8 @@ module Api
                 id: membership.user.id,
                 name: membership.user.name,
                 email: membership.user.email,
-                has_credential: membership.user.has_credential?
+                has_credential: membership.user.has_credential?,
+                email_confirmed: membership.user.email_confirmed?
               },
               ownable: membership.ownable,
               last_accessed_at: membership.last_accessed_at
