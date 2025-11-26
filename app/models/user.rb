@@ -3,6 +3,12 @@ class User < ApplicationRecord
   has_many :home_memberships, dependent: :destroy
   has_many :homes, through: :home_memberships
   
+  # 論理削除: デフォルトで削除済みユーザーを除外
+  default_scope { where(deleted_at: nil) }
+  
+  # 削除済みユーザーも含めるスコープ
+  scope :with_deleted, -> { unscope(where: :deleted_at) }
+  
   # メールアドレスがある場合のみバリデーション
   validates :email, uniqueness: true, allow_nil: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, if: -> { email.present? }
@@ -75,6 +81,11 @@ class User < ApplicationRecord
   # パスワードリセットトークンが有効かどうか
   def reset_password_token_valid?
     reset_password_token.present? && reset_password_sent_at.present? && reset_password_sent_at > 2.hours.ago
+  end
+  
+  # 論理削除
+  def soft_delete!
+    update!(deleted_at: Time.current)
   end
   
   private
