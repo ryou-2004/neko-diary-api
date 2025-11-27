@@ -29,6 +29,10 @@ module Api
       def create
         @visit = Visit.new(visit_params)
         @visit.home_id ||= current_user.home&.id
+        
+        # 登録者を設定
+        @visit.arrived_registered_by_user = current_user if @visit.arrived_at.present?
+        @visit.left_registered_by_user = current_user if @visit.left_at.present?
 
         if @visit.save
           render json: visit_json(@visit), status: :created
@@ -40,6 +44,15 @@ module Api
 
       # PATCH/PUT /api/v1/visits/:id
       def update
+        # 登録者を設定（初回のみ）
+        if @visit.arrived_at.nil? && visit_params[:arrived_at].present?
+          @visit.arrived_registered_by_user = current_user
+        end
+        
+        if @visit.left_at.nil? && visit_params[:left_at].present?
+          @visit.left_registered_by_user = current_user
+        end
+        
         if @visit.update(visit_params)
           render json: visit_json(@visit)
         else
@@ -87,6 +100,21 @@ module Api
 
       def visit_json(visit, include_media: false)
         json = visit.as_json(include: { cat: { only: [:id, :name] } })
+        
+        # 登録者情報を追加
+        if visit.arrived_registered_by_user
+          json[:arrived_registered_by_user] = {
+            id: visit.arrived_registered_by_user.id,
+            name: visit.arrived_registered_by_user.name
+          }
+        end
+        
+        if visit.left_registered_by_user
+          json[:left_registered_by_user] = {
+            id: visit.left_registered_by_user.id,
+            name: visit.left_registered_by_user.name
+          }
+        end
 
         if include_media && visit.media.attached?
           json[:media] = visit.media.map do |file|
