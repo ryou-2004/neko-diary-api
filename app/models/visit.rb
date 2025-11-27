@@ -1,6 +1,8 @@
 class Visit < ApplicationRecord
   belongs_to :cat
   belongs_to :home
+  belongs_to :arrived_registered_by_user, -> { unscope(where: :deleted_at) }, class_name: 'User', optional: true
+  belongs_to :left_registered_by_user, -> { unscope(where: :deleted_at) }, class_name: 'User', optional: true
   has_many_attached :media
 
   validates :arrived_at, presence: true
