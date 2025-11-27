@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_23_232410) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_26_151358) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -87,8 +87,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_23_232410) do
     t.datetime "email_confirmed_at"
     t.string "confirmation_token"
     t.datetime "confirmation_sent_at"
+    t.datetime "deleted_at"
     t.index ["access_token"], name: "index_users_on_access_token", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
+    t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
@@ -104,8 +106,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_23_232410) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "arrived_registered_by_user_id"
+    t.bigint "left_registered_by_user_id"
+    t.index ["arrived_registered_by_user_id"], name: "index_visits_on_arrived_registered_by_user_id"
     t.index ["cat_id"], name: "index_visits_on_cat_id"
     t.index ["home_id"], name: "index_visits_on_home_id"
+    t.index ["left_registered_by_user_id"], name: "index_visits_on_left_registered_by_user_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -115,4 +121,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_23_232410) do
   add_foreign_key "home_memberships", "users"
   add_foreign_key "visits", "cats"
   add_foreign_key "visits", "homes"
+  add_foreign_key "visits", "users", column: "arrived_registered_by_user_id"
+  add_foreign_key "visits", "users", column: "left_registered_by_user_id"
 end
