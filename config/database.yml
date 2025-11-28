@@ -85,18 +85,21 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: neko_diary_api_production
-    username: neko_diary_api
-    password: <%= ENV["NEKO_DIARY_API_DATABASE_PASSWORD"] %>
+    database: neko_diary_production
+    username: <%= ENV.fetch("DB_USER") { "nekodiary" } %>
+    password: <%= ENV.fetch("DB_PASSWORD") %>
+    host: <%= ENV.fetch("DB_HOST") { "postgres" } %>
+    port: <%= ENV.fetch("DB_PORT") { 5432 } %>
   cache:
     <<: *primary_production
-    database: neko_diary_api_production_cache
+    database: neko_diary_production_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: neko_diary_api_production_queue
+    database: neko_diary_production_queue
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: neko_diary_api_production_cable
+    database: neko_diary_production_cable
     migrations_paths: db/cable_migrate
+
