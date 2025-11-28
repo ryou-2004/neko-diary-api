@@ -2,17 +2,16 @@ module Api
   module V1
     class AuthController < BaseController
       # POST /api/v1/auth/signup
-      # POST /api/v1/auth/signup
       def signup
-        user = User.new(
-          email: params[:email],
-          password: params[:password],
-          name: params[:name]
-        )
-        
-        if user.save
-          # メール認証トークンを生成
-          user.generate_confirmation_token!
+        ActiveRecord::Base.transaction do
+          user = User.new(
+            email: params[:email],
+            password: params[:password],
+            name: params[:name]
+          )
+          
+          # ユーザーを保存
+          user.save!
           
           # 家を作成
           home = Home.create!(name: params[:home_name] || "#{user.name}の家")
@@ -23,6 +22,12 @@ module Api
             home: home,
             ownable: true
           )
+
+          # 関連をリロードしてホームの存在を認識させる
+          user.reload
+
+          # メール認証トークンを生成（ホーム作成後）
+          user.generate_confirmation_token!
           
           # 確認URLを生成（開発用）
           confirmation_url = "#{request.base_url}/api/v1/auth/confirm_email?token=#{user.confirmation_token}"
@@ -35,9 +40,11 @@ module Api
             confirmation_url: confirmation_url,
             message: '登録が完了しました。以下のURLで認証を完了してください。'
           }, status: :created
-        else
-          render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
         end
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+      rescue ActiveRecord::RecordNotSaved => e
+        render json: { errors: ['登録に失敗しました'] }, status: :unprocessable_entity
       end
       
       # POST /api/v1/auth/login
