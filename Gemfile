@@ -41,6 +41,9 @@ group :development, :test do
   gem "rspec-rails"
   gem "factory_bot_rails"
 
+  # Load environment variables from .env files
+  gem "dotenv-rails"
+
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
 
