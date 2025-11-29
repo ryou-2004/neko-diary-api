@@ -8,7 +8,7 @@ module Api
       # GET /api/v1/cats
       def index
         @cats = current_user.home.cats
-        render json: @cats.map { |cat| cat_json(cat, use_thumbnail: true) }
+        render json: @cats.map { |cat| cat_json(cat) }
       end
 
       # GET /api/v1/cats/:id
@@ -62,18 +62,12 @@ module Api
         params.require(:cat).permit(:home_id, :name, :description, :color, :first_visit_date, :status)
       end
 
-      def cat_json(cat, include_visits: false, use_thumbnail: false)
+      def cat_json(cat, include_visits: false)
         json = cat.as_json
 
-        # プロフィール画像のURL（一覧表示用はサムネイル）
+        # プロフィール画像のURL（常にオリジナル画像を返す）
         if cat.profile_image.attached?
-          if use_thumbnail
-            # 一覧表示用: 200x200px、画質80%のサムネイル
-            json[:profile_image_url] = url_for(cat.profile_image.variant(resize_to_limit: [200, 200], quality: 80))
-          else
-            # 詳細表示用: オリジナル画像
-            json[:profile_image_url] = url_for(cat.profile_image)
-          end
+          json[:profile_image_url] = url_for(cat.profile_image)
         else
           json[:profile_image_url] = nil
         end
