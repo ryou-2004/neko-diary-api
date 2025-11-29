@@ -17,7 +17,7 @@ module Api
 
         @visits = @visits.order(arrived_at: :desc)
 
-        render json: @visits.map { |visit| visit_json(visit) }
+        render json: @visits.map { |visit| visit_json(visit, include_thumbnails: true) }
       end
 
       # GET /api/v1/visits/:id
@@ -98,9 +98,9 @@ module Api
         )
       end
 
-      def visit_json(visit, include_media: false)
+      def visit_json(visit, include_media: false, include_thumbnails: false)
         json = visit.as_json(include: { cat: { only: [:id, :name] } })
-        
+
         # 登録者情報を追加
         if visit.arrived_registered_by_user
           json[:arrived_registered_by_user] = {
@@ -108,7 +108,7 @@ module Api
             name: visit.arrived_registered_by_user.name
           }
         end
-        
+
         if visit.left_registered_by_user
           json[:left_registered_by_user] = {
             id: visit.left_registered_by_user.id,
@@ -116,6 +116,28 @@ module Api
           }
         end
 
+        # 一覧表示用サムネイル（200x200px、画質80%）
+        if include_thumbnails && visit.media.attached?
+          json[:media] = visit.media.map do |file|
+            # 画像ファイルのみサムネイル生成
+            if file.content_type&.start_with?('image/')
+              {
+                id: file.id,
+                thumbnail_url: url_for(file.variant(resize_to_limit: [200, 200], quality: 80)),
+                content_type: file.content_type
+              }
+            else
+              # 動画はサムネイルなしでURLのみ
+              {
+                id: file.id,
+                url: url_for(file),
+                content_type: file.content_type
+              }
+            end
+          end
+        end
+
+        # 詳細表示用フルサイズ
         if include_media && visit.media.attached?
           json[:media] = visit.media.map do |file|
             {
