@@ -116,36 +116,27 @@ module Api
           }
         end
 
-        # 一覧表示用サムネイル（200x200px、画質80%）
-        if include_thumbnails && visit.media.attached?
+        # 詳細表示用: サムネイルと元画像の両方を返す
+        if include_media && visit.media.attached?
           json[:media] = visit.media.map do |file|
-            # 画像ファイルのみサムネイル生成
+            # 画像ファイルはサムネイルと元画像の両方を返す
             if file.content_type&.start_with?('image/')
               {
                 id: file.id,
-                thumbnail_url: url_for(file.variant(resize_to_limit: [200, 200], quality: 80)),
-                content_type: file.content_type
+                url: url_for(file.variant(resize_to_limit: [400, 400], quality: 85)), # 一覧表示用サムネイル
+                original_url: url_for(file), # モーダル表示用元画像
+                content_type: file.content_type,
+                filename: file.filename.to_s
               }
             else
-              # 動画はサムネイルなしでURLのみ
+              # 動画は元のURLのみ
               {
                 id: file.id,
                 url: url_for(file),
-                content_type: file.content_type
+                content_type: file.content_type,
+                filename: file.filename.to_s
               }
             end
-          end
-        end
-
-        # 詳細表示用フルサイズ
-        if include_media && visit.media.attached?
-          json[:media] = visit.media.map do |file|
-            {
-              id: file.id,
-              url: url_for(file),
-              content_type: file.content_type,
-              filename: file.filename.to_s
-            }
           end
         end
 
