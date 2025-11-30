@@ -46,7 +46,8 @@ module Api
                 cat: {
                   id: visit.cat.id,
                   name: visit.cat.name,
-                  profile_image_url: visit.cat.profile_image.attached? ? url_for(visit.cat.profile_image.variant(resize_to_limit: [48, 48])) : nil
+                  # 写真ギャラリーでは猫アイコンは小さく表示されるのでサムネイルで十分
+                  profile_image_url: visit.cat.profile_image_thumbnail ? url_for(visit.cat.profile_image_thumbnail) : nil
                 }
               }
             }

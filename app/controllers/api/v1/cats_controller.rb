@@ -65,12 +65,9 @@ module Api
       def cat_json(cat, include_visits: false)
         json = cat.as_json
 
-        # プロフィール画像のURL（常にオリジナル画像を返す）
-        if cat.profile_image.attached?
-          json[:profile_image_url] = url_for(cat.profile_image)
-        else
-          json[:profile_image_url] = nil
-        end
+        # プロフィール画像のURL（オリジナル画像）
+        # 猫詳細ページでは大きく表示されるため高画質が必要
+        json[:profile_image_url] = cat.profile_image.attached? ? url_for(cat.profile_image) : nil
 
         json[:visit_count] = cat.visits.count
         json[:last_visit_at] = cat.visits.order(arrived_at: :desc).first&.arrived_at
