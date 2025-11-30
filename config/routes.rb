@@ -48,6 +48,7 @@ Rails.application.routes.draw do
           delete 'media/:media_id', action: :delete_media, as: :delete_media
         end
       end
+      resources :photos, only: [:index]
     end
   end
 
